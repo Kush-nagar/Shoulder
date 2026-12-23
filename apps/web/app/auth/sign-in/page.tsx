@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { ShoulderMark, ShoulderWordmark } from "../../../components/brand";
 import { verifiedRedirectPath } from "../../../lib/auth/policy";
 import { savedTheme, themeAttribute } from "../../../lib/theme";
 import { Submit } from "./submit";
+
+export const metadata: Metadata = { title: "Sign in — Shoulder" };
 
 /** Google's mark, inline and decorative; the button's text is its label. */
 function GoogleMark() {

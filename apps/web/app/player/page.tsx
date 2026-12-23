@@ -14,6 +14,7 @@ import {
   Timer,
   Video,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, Suspense } from "react";
 import { Bone } from "../../components/skeleton";
@@ -58,6 +59,8 @@ import {
   sectionTitle,
   textLink,
 } from "./ui";
+
+export const metadata: Metadata = { title: "Home — Shoulder" };
 
 function shortDate(value: string) {
   return new Intl.DateTimeFormat("en-US", {

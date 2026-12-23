@@ -195,6 +195,7 @@ test("keyboard path through paste, preview, confirm, and saved", async ({
   await page.goto("/");
   await expect(page).toHaveURL(`${origin}/coach/roster`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Players");
+  await expect(page).toHaveTitle("Players — Shoulder");
 
   const paste = page.getByLabel("Paste your roster");
   // Reachable by keyboard alone from the top of the document.
@@ -293,6 +294,8 @@ test("accessible names, axe, and no horizontal scroll at coach widths", async ({
   await signIn(page, context, request);
   await bootstrapTeam(context, request);
   await confirmRetention(page);
+  await page.goto("/coach");
+  await expect(page).toHaveTitle("This week — Shoulder");
   await page.goto("/coach/roster");
   await page.getByLabel("Paste your roster").fill("Gia Moreau, 2, Fullback");
   await page.getByRole("button", { name: "Add 1 player" }).click();

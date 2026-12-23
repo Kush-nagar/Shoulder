@@ -392,6 +392,7 @@ test("linked player sees only current clips across phone viewports", async ({
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await expect(page).toHaveURL(`${origin}/player`);
+      await expect(page).toHaveTitle("Home — Shoulder");
       // ADR 0022: a plain first name greets the player, else "Welcome to Shoulder."
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         /^(Hi, \p{L}[\p{L}'’-]*|Welcome to Shoulder)\.$/u,
