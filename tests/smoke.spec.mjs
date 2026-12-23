@@ -38,6 +38,8 @@ test("local health, approved vectors, self-hosted font, and accessible shell", a
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Sign in to Shoulder",
     );
+    // Screen readers announce the title first; "Shoulder" alone names no page.
+    await expect(page).toHaveTitle("Sign in — Shoulder");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
