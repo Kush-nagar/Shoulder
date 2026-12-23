@@ -26,12 +26,15 @@ the documents it names. Do not explore the rest of the repository.
 RULES = """## Rules that override this brief
 
 1. `AGENTS.md` and `CLAUDE.md` win over anything written here. Read both first.
-2. A human coach authors every judgment. No model-generated text reaches a player.
-3. No scores, rankings, comparisons, or cross-player endpoints.
+2. A human coach authors every judgment. No model-generated text reaches a player,
+   except `ai_coach_feedback` labelled "AI suggestion" (ADR 0021).
+3. No scores, rankings, comparisons, or cross-player endpoints, except the opt-in
+   team leaderboard of GPS tracking totals (ADR 0023).
 4. Every table holding team, player, video, judgment, reflection, or event data
    ships with row-level security and isolation tests in this same task.
 5. Players never receive coach playback objects or full-match access.
-6. No machine learning, inference, embedding, or CV model before the Phase D gate.
+6. No machine learning, inference, embedding, or CV model before the Phase D gate,
+   except in the player practice lane (ADR 0021).
 7. Buckets stay private; signed URLs stay short-lived and object-specific.
 8. Ship the smallest correct thing. No HLS, Redis, Celery, GraphQL, Kubernetes,
    native apps, or microservices without an approved ADR.
