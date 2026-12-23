@@ -46,8 +46,8 @@ and serves the API and web:
 
 It prints the sign-in URL, the captured-mail URL, and the exact
 `bootstrap-team.ps1` invocation for the run's operator token. Sign in at
-`/auth/sign-in`, open the magic link from the captured mail UI, read the coach
-user id from `/auth/session`, then create the first team:
+`/auth/sign-in`, open the magic link from the captured mail UI in the same
+browser, copy `user_id` from `/api/auth/identity`, then create the first team:
 
 ```powershell
 .\scripts\bootstrap-team.ps1 -CoachUserId <uuid> -Token <printed token>
@@ -152,20 +152,14 @@ Screenshots and failure traces go into ignored `test-results/`.
 
 ## Local authentication (Task 3)
 
-With the Task 2 Docker prerequisites available, run:
-
-```powershell
-.\scripts\bootstrap-infra.ps1
-.\scripts\infra.ps1 start
-.\scripts\bootstrap-auth.ps1
-```
-
+Complete the one-time setup in [Run it locally](#run-it-locally) first.
 Bootstrap creates an ignored local ES256 signing key and a server-only web
 environment containing the local publishable key. Existing web environments
 are preserved. Keep the Auth URL and API issuer aligned; use only the local
 stack, captured mail, and synthetic accounts until real-data approval.
 
-Start the web using `pnpm dev:web` as above. For the authenticated API:
+To run the servers separately, start the containers with
+`.\scripts\infra.ps1 start` and the web using `pnpm dev:web` as above. For the authenticated API:
 
 ```powershell
 $env:SUPABASE_AUTH_ISSUER = 'http://127.0.0.1:54321/auth/v1'
