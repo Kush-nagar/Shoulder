@@ -9,7 +9,11 @@ import { expect, test } from "@playwright/test";
  */
 async function audit(page) {
   await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== "running"),
+    // Scroll-driven animations stay "running" for good; wait for timed ones.
+    document
+      .getAnimations()
+      .filter((a) => a.timeline === document.timeline)
+      .every((a) => a.playState !== "running"),
   );
   return new AxeBuilder({ page }).analyze();
 }
