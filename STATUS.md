@@ -9,18 +9,20 @@ against Git and GitHub before editing anything.
 
 | Field | Value |
 |---|---|
-| Last verified `main` | `de5903e` (PR #58, Task 21 development evidence timeline) |
-| Completed blocks | Tasks 1-5; Block 01 (Tasks 6-7); Block 02 (Tasks 8-10); Block 03 (Tasks 11-13); Block 04 (Tasks 14-16); Block 05 (Task 17); Block 06 (Tasks 18-21) |
-| Current block | Block 10M merged (#72) and deployed 2026-09-25 with the marketplace OFF: coach onboarding, admin verification, adult-only bookings with Stripe test mode (migration 0020). Block 09B (#69), redesign (#68) and suite fixes (#71) live. Local `check-db` 1606 OK and `check-player` 15/15. |
-| Current worker / branch | Coordinator / `block-08p-player-practice` |
-| Open PRs | Not checked in this task. This run did not push or open a Task 22 PR. |
-| Database revision | Latest migration in the repository: `0022_worker_wake_skip_sweeps`. The revision applied to `Shoulder Dev` and production was not re-verified for this note (2026-12-23). |
-| Last full verification | Task 22, 2026-09-21: `scripts/check-db.ps1` passed 1,478 tests against local Supabase/Postgres/MinIO with 18 documented media-tool skips. `scripts/check.ps1` passed formatting, lint, type checks, 53 Node tests, 1,478 Python tests (385 environment-gated skips), generated contracts, production build, bundle scan, and Chromium/Firefox/WebKit smoke. |
+| Last verified `main` | `6cc7dd6` (PR #86, homepage practice film), checked 2026-12-28 |
+| Completed blocks | Tasks 1-5; Block 01 (Tasks 6-7); Block 02 (Tasks 8-10); Block 03 (Tasks 11-13); Block 04 (Tasks 14-16); Block 05 (Task 17); Block 06 (Tasks 18-21); Block 07 (Task 22, #62); Block 08P (#65); Block 09B (#69); Block 10M (#72) |
+| Current block | Dependency maintenance on `frontend-redesign-v3`, 2026-12-28: Next.js 16.4.6, overrides for transitive packages under Capacitor 7 and the CSS build, and newer `certifi`, `filelock` and `msgpack`. The same branch carries the README rewrite, page titles and instruction fixes. |
+| Current worker / branch | `frontend-redesign-v3`, ahead of `main` |
+| Open PRs | #27 (AgentOps bootstrap repair, September) and #88 (Remove the README), checked 2026-12-28 |
+| Database revision | Latest migration in the repository: `0022_worker_wake_skip_sweeps` (merged in #83). The revision applied to the hosted database was not re-verified on 2026-12-28; compare it with `0022` before the next deploy. |
+| Hosted services | Web and API on Vercel, worker on GitHub Actions, database on Supabase (`Shoulder Dev`). This file does not track their live state: check the Supabase and Vercel dashboards and `gh workflow list --all` before relying on them. |
+| Marketplace flag | Web: `NEXT_PUBLIC_MARKETPLACE_ENABLED` is on; the public homepage shows the adults-only pilot in Stripe test mode (checked 2026-12-28). API: `MARKETPLACE_ENABLED` is set by `scripts/deploy-demo.ps1` (#84) and was not re-verified. |
+| Last full verification | 2026-12-28, local, on the dependency update: `pnpm audit --audit-level=low` and `pip-audit` report no known vulnerabilities; format, lint (25 warnings), type checks, 79 Node tests, Ruff, mypy, generated contracts, build, bundle scan and smoke 6/6 (Chromium/Firefox/WebKit) passed. Python: 1,614 run, 443 environment-gated skips. Not run locally: `tests/test_db_engine.py` and the Docker-backed suites. The last full database run is Task 22, 2026-09-21: `scripts/check-db.ps1`, 1,478 tests with 18 media-tool skips. |
 | Blockers | Real-data onboarding remains blocked until the owner records the season cutoff, notice, collateral-deletion scope, responsible operator, and verified provider backup maximum of at most 30 days. Task 23 remains blocked by the mandatory real-use gate. |
 | Bootstrap blocker | none. Note that **Codex Cloud is NOT connected**: every `@codex` request on PR #32 was answered with "create a Codex account and connect to github". Nothing depends on it - the review gate declines lanes a caller cannot start, so CI picks DeepSeek to review Claude's work and Claude to review Codex's, both independent and both able to run. Reconnect it only to get Codex Cloud reviews specifically. |
-| Next action | Owner: legal review per `docs/design/coach-marketplace.md` before setting `MARKETPLACE_ENABLED`/`NEXT_PUBLIC_MARKETPLACE_ENABLED`; Stripe test keys (`STRIPE_SECRET_KEY`, webhook secret) and `scripts/grant_admin.py` to try it; rotate secrets exposed in chat. Engineering: deploy the worker so retention sweeps (practice videos, sessions, coach documents, holds) run in production. Real-data onboarding stays blocked (retention decisions, real-use gate, consent review for AI feedback, tracking, leaderboards). |
-| Player redesign | [ADR 0022](docs/decisions/0022-player-app-shell-and-visual-refresh.md) on `first-signin-and-redesign`: responsive player shell (tabs/rail/sidebar), Home dashboard, Drills library (12 static drills), Profile with System/Light/Dark, restyled practice, progress, goal, sign-in, and session pages. New deps: `@fontsource-variable/archivo` 5.3.0, `lucide-react` 1.47.0. Frontend only; not yet pushed or reviewed. |
-| UI polish (motion) | [ADR 0024](docs/decisions/0024-app-shell-motion-and-streaming.md) on `ui-polish-motion`, not pushed: collapsible sidebar (cookie) with centred lockup for player and coach shells, tablet rail overlay, animated phone account sheet, View Transitions, skeleton `loading.tsx` per fetching segment, streamed Home (median greeting 1033 to 275 ms, full content 1035 to 564 ms, local prod build). Coach layout now gates above loading boundaries. No new dependency; no backend change. `check-player` 15/15. |
+| Next action | Merge `frontend-redesign-v3` through a green PR, then deploy web and API; the owner approves each step. Owner: legal review per `docs/design/coach-marketplace.md` is still open while the pilot is visible; Stripe test keys (`STRIPE_SECRET_KEY`, webhook secret) and `scripts/grant_admin.py` to try it; rotate API keys. Real-data onboarding stays blocked (retention decisions, real-use gate, consent review for AI feedback, tracking, leaderboards). |
+| Player redesign | [ADR 0022](docs/decisions/0022-player-app-shell-and-visual-refresh.md) merged in #68: responsive player shell (tabs/rail/sidebar), Home dashboard, Drills library (12 static drills), Profile with System/Light/Dark, restyled practice, progress, goal, sign-in, and session pages. New deps: `@fontsource-variable/archivo` 5.3.0, `lucide-react` 1.47.0. Frontend only. |
+| UI polish (motion) | [ADR 0024](docs/decisions/0024-app-shell-motion-and-streaming.md) merged in #75: collapsible sidebar (cookie) with centred lockup for player and coach shells, tablet rail overlay, animated phone account sheet, View Transitions, skeleton `loading.tsx` per fetching segment, streamed Home (median greeting 1033 to 275 ms, full content 1035 to 564 ms, local prod build). Coach layout now gates above loading boundaries. No new dependency; no backend change. `check-player` 15/15. |
 | Outside the task graph | Google OAuth (ADR 0020, merged #63). Block 08P (ADR 0021): the owner waived rule 5 for the player practice lane only; `judgment` authorship, no-scores, and full-match rules are unchanged. |
 | Public homepage | 2026-09-26: unauthenticated `/` now shows coach-led soccer marketing; signed-in role redirects remain. Scoped design and motion, one licensed Pexels photograph, no new package or backend change. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (78), `pnpm build`, bundle test (1), and `pnpm smoke` (6 across Chromium/Firefox/WebKit) passed. Desktop/tablet/phone screenshots reviewed. [ADR 0025](docs/decisions/0025-public-marketing-homepage.md). |
 | Public homepage expansion | 2026-09-26: retained the original hero and added player practice, movement, drills, sessions, coach plans, privacy, and owner-reported adult coaching pilot sections below it. Team board omitted under the no-comparison rule. Marketing only; no product flag or payment behavior changed. Formatting, lint, typecheck, build, and live desktop/390px review passed. Full smoke was blocked by a stale `.venv` Python launcher and unavailable API dependencies. |
@@ -79,10 +81,13 @@ owner decision.
 
 ### Environment limitations on this workstation
 
-- **WebKit is currently blocked locally.** On 2026-09-20 Windows Application
-  Control refused Playwright 1.63.0's `icuuc77.dll` with error 4551. A forced
-  official browser reinstall reproduced the block; Chromium and Firefox smoke
-  tests pass. No security policy was disabled, changed, or bypassed.
+- **Smart App Control blocks some binaries here.** `psycopg` does not load, so
+  `tests/test_db_engine.py` cannot run on this workstation; CI runs it.
+  `pip-audit.exe` is also refused; `uv run --locked python -m pip_audit` works.
+- **WebKit was blocked locally, and is not currently.** On 2026-09-20 Windows
+  Application Control refused Playwright 1.63.0's `icuuc77.dll` with error 4551.
+  On 2026-12-28 the WebKit smoke tests passed. What lifted the block is not
+  established. No security policy was disabled, changed, or bypassed.
 - **Firefox browser tests were blocked locally, and are not currently.** Windows
   Smart App Control was enforcing (`VerifiedAndReputablePolicyState = 1`) and
   blocked Mozilla's `lgpllibs.dll`: `LoadLibrary` returned 4551, "An Application
@@ -181,15 +186,9 @@ owner decision.
 
 ## Current state
 
-- Current phase: Phase C — the manual product. Tasks 14-21 are merged. Task 22
-  is implemented and locally verified on
-  `block-07-t22-retention-deletion-and-first-party-produ`; real-data onboarding
-  and Task 23 remain blocked by their explicit human gates.
-- Task 1 — Repository, CI, and first deployment: **complete for the owner-authorized local scope** under ADR 0012. Deployment is pending explicit approval.
-- Checkout: Task 22 is written in
-  `D:\Shoulder-agents\block-07-t22-retention-deletion-and-first-party-produ`. One writer per
-  checkout.
-- Application: health shell, Task 3 authentication/session boundary, and the Task 4 core identity schema with baseline RLS, separated database roles, and role-aware `/v1/me`.
+- Current phase: Phase C — the manual product. Tasks 14-22 are merged.
+  Real-data onboarding and Task 23 remain blocked by their explicit human gates.
+- Task 1 — Repository, CI, and first deployment: **complete for the owner-authorized local scope** under ADR 0012. Later deployed under ADR 0028.
 - Repository: configured origin `Kush-nagar/Shoulder`; owner authorized the Task 1 commit, branch push, and pull request. Repository settings remain unchanged.
 - Last verified: 2026-09-08; Task 5 local migration cycle, 75 database tests, 6 auth browser tests and full check passed. Hosted isolation was independently verified. All review verification blockers are resolved; see `docs/task-5-verification.md`.
 - Task 2 — Local infrastructure: **complete** under its recorded local scope.
@@ -373,7 +372,7 @@ failures and reruns, are recorded in `docs/task-1-verification.md`.
 
 | Input / work | Needed by | State |
 |---|---|---|
-| Explicit deployment approval, Vercel/Fly targets, region, accounts/access | Public deployment | Pending; config prepared in `infra/`; nothing deployed |
+| Explicit deployment approval, Vercel/Fly targets, region, accounts/access | Public deployment | Done: web and API on Vercel, worker on GitHub Actions (ADR 0028) |
 | Hosted pull-request CI | Final Task 1 evidence | Passed on PR #1, including its review repairs; merged |
 | Repository visibility | Before external publication/real-data use | Unverified and unchanged; owner authorized local Task 1 scope |
 | Additional approved SVG variants / raster derivatives | Before their placements ship | Two Task 1 sources supplied; other placements deferred |
@@ -384,7 +383,7 @@ failures and reruns, are recorded in `docs/task-1-verification.md`.
 ## Known limitations
 
 - Hosted Task 1 CI passed. CI is configured on pull_request and runs the shared local quality script; each later PR must pass its own checks.
-- Vercel/Fly configuration is prepared; Docker image execution, public endpoints, and real-phone deployment checks are unverified until approval/access.
+- Real-phone checks of the deployed site are not recorded.
 - Browser engines on Windows are not evidence of tests on physical iOS/Android devices.
 - Task 3 adds neutral authentication controls only; product isolation, drafts, media, and CV load-bearing tests remain later-task work and are not claimed complete.
 - Remaining product, retention, privacy, and CV decisions stay governed by `docs/00-decisions.md` and ADRs 0001–0011.
