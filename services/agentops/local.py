@@ -831,8 +831,10 @@ def repair_prompt(
         packet = (
             "The work is in this worktree and there is no pull request yet. The\n"
             "brief below gives the task's rules and scope. Do not restart the task\n"
-            "or rewrite working code. Add regression coverage for anything that\n"
-            "was genuinely broken.\n\n" + brief_mod.render(root, task_id)
+            "or rewrite working code. A finding that is wrong, or that asks for\n"
+            "something the task excludes, should be declined with the reason in\n"
+            "your final message. Add regression coverage for anything that was\n"
+            "genuinely broken.\n\n" + brief_mod.render(root, task_id)
         )
     else:
         packet = brief_mod.render(root, task_id, repair="review findings")
