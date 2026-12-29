@@ -271,18 +271,23 @@ test("I and O type normally in a text field and create no observation", async ({
   ).toBe(0);
 });
 
+// Seek with the player's own scrubber, then Escape back to the video. Setting
+// the element's time directly is undone when an earlier arrow-key seek ends.
+async function scrubTo(page, seconds) {
+  await page.getByLabel("Seek through the match").fill(String(seconds * 1000));
+  await page.keyboard.press("Escape");
+}
+
 test("five judgment drafts survive a lost response, reload, and stale edit without loss", async ({
   page,
   context,
   request,
 }) => {
-  const { video, videoId } = await readyReview(page, context, request);
+  const { videoId } = await readyReview(page, context, request);
   const expectedBounds = ["0:00–0:01", "0:02–0:03", "0:04–0:05", "0:06–0:07"];
 
   for (let index = 0; index < 4; index += 1) {
-    await video.evaluate((element, seconds) => {
-      element.currentTime = seconds;
-    }, index * 2);
+    await scrubTo(page, index * 2);
     await page.keyboard.press("i");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("o");
@@ -302,9 +307,7 @@ test("five judgment drafts survive a lost response, reload, and stale edit witho
     }
     await route.continue();
   });
-  await video.evaluate((element) => {
-    element.currentTime = 8;
-  });
+  await scrubTo(page, 8);
   await page.keyboard.press("i");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("o");
