@@ -39,7 +39,7 @@ From Task 6 onward:
 ## Tool / context discipline
 
 - Use Caveman Full during implementation when available.
-- Delegate independent investigation/build/review work to subagents and return compact findings to the coordinator.
+- Delegate independent investigation and review work to subagents and return compact findings to the coordinator. An interactive coordinator may delegate independent build work too. A headless AgentOps worker (started from a task, continue or repair brief) makes every file write itself: its process ends with the turn, and a background agent's work is lost with it.
 - Use Context7 only for current/version-specific third-party API or library documentation, preferably through a docs-researcher subagent.
 - Do not use Context7 for repository logic or information already present in project docs.
 - Use Supabase MCP only for `Shoulder Dev`, preferably project-scoped and read-only unless a task explicitly requires a controlled write.

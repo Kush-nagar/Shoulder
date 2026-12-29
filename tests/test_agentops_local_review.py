@@ -311,6 +311,9 @@ class TestFindingsBecomeRepairs(ReviewLoopCase):
         self.assertTrue(repair_prompts)
         self.assertIn("judgment.author_user_id", repair_prompts[0])
         self.assertIn("authenticated session", repair_prompts[0])
+        # This loop runs before a pull request exists, so it must not claim one.
+        self.assertIn("there is no pull request yet", repair_prompts[0])
+        self.assertNotIn("has opened a pull request", repair_prompts[0])
 
     def test_targeted_verification_runs_again_after_a_repair(self) -> None:
         result = self.run_loop(reviews=[blocking_review(), clean_review()])

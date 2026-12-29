@@ -6,15 +6,15 @@ Read this file, `STATUS.md`, `docs/01-product.md`, and the assigned task in `doc
 
 Shoulder lets a coach publish three to six short, coach-authored clips for one player's active development goal. The player watches their own clips and may reflect. The users include minors.
 
-The system may later retrieve candidate moments with computer vision. It never evaluates a child's ability, produces rankings, or authors player-facing text.
+The system may later retrieve candidate moments with computer vision. It never evaluates a child's ability, produces rankings, or authors player-facing text, except for the two accepted, narrow exceptions named in rules 1 and 2.
 
 ## Rules that override every task
 
-1. **A human coach authors every judgment.** `judgment.author_user_id` is non-null and comes from the authenticated session. No model-generated text reaches a player.
-2. **No scores or comparisons.** Do not create ratings, percentages, ranks, leaderboards, team averages, trend scores, or cross-player endpoints.
+1. **A human coach authors every judgment.** `judgment.author_user_id` is non-null and comes from the authenticated session. No model-generated text enters a `judgment` or coach-published evidence, and none reaches a player. Sole exception: on-demand `ai_coach_feedback` on the player's own practice video, always labelled "AI suggestion" (ADR 0021).
+2. **No scores or comparisons.** Do not create ratings, percentages, ranks, leaderboards, team averages, trend scores, or cross-player endpoints. Sole exception: the opt-in, nickname-only team leaderboard of GPS tracking totals (ADR 0023). Judgments, reflections, practice videos, pose features and AI suggestions are never ranked, scored or compared.
 3. **RLS is mandatory.** Every table containing team, player, video, judgment, reflection, or event data ships with row-level-security policies and isolation tests.
 4. **Players never receive full-match access.** Coach playback uses the coach-only playback object. Published player evidence uses a separate exported clip object.
-5. **No ML before the Phase D gate.** Tasks before the gate contain no inference call, ML dependency, embedding, VLM, LLM, or CV model.
+5. **No ML before the Phase D gate.** Tasks before the gate contain no inference call, ML dependency, embedding, VLM, LLM, or CV model. Waived for the player practice lane only, within the conditions of ADR 0021; coach footage stays gated.
 6. **No persistent biometric data.** Never store face embeddings, appearance embeddings, head-orientation profiles, or identity vectors for minors.
 7. **Protect the footage.** Buckets stay private; signed URLs are short-lived and object-specific; raw video expires no later than 90 days after upload completion, with earlier failure/deletion deadlines in `docs/10-security-privacy.md`.
 8. **Ship the smallest correct thing.** A single seekable 720p MP4 is the MVP coach playback format. Do not add HLS, Redis, Celery, GraphQL, Kubernetes, native apps, or microservices without an approved ADR.

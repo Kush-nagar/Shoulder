@@ -66,7 +66,7 @@ try {
     Write-Host 'Captured mail http://127.0.0.1:54324'
     Write-Host 'API docs     http://127.0.0.1:8000/docs'
     Write-Host ''
-    Write-Host 'After signing in, create the first team (coach id is on /auth/session):'
+    Write-Host 'After signing in, create the first team (coach id is user_id on /api/auth/identity):'
     Write-Host "  .\scripts\bootstrap-team.ps1 -CoachUserId <uuid> -Token $($env:OPERATOR_BOOTSTRAP_TOKEN)"
     Write-Host ''
     & npm.cmd exec --yes --package=pnpm@11.25.0 -- pnpm dev:web

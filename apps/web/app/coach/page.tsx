@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronRight, Upload } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "../../components/empty-state";
 import { Status } from "../../components/status";
@@ -17,7 +18,7 @@ import { requireCoach } from "./session";
 import { PageHeader } from "./shell";
 import {
   focusInset,
-  metadata,
+  metadata as metaText,
   panel,
   primary,
   row,
@@ -26,6 +27,8 @@ import {
 } from "./ui";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "This week — Shoulder" };
 
 function shortDate(value: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -235,7 +238,7 @@ export default async function CoachDashboard() {
               </EmptyState>
             ) : (
               <>
-                <p className={`${metadata} mt-0.5`}>
+                <p className={`${metaText} mt-0.5`}>
                   {players.length} on the roster
                   {noGoal ? `, ${noGoal} without a goal yet` : ""}
                 </p>
@@ -297,7 +300,7 @@ export default async function CoachDashboard() {
                         <span className="block text-[14px] font-medium">
                           {player.display_name}
                         </span>
-                        <span className={`${metadata} block truncate`}>
+                        <span className={`${metaText} block truncate`}>
                           {set.game_label}
                         </span>
                       </span>

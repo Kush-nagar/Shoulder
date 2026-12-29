@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,7 +11,13 @@ import {
 } from "../../../lib/api";
 import { requireCoach } from "../session";
 import { PageHeader } from "../shell";
-import { componentTitle, focus, metadata, sectionTitle, tertiary } from "../ui";
+import {
+  componentTitle,
+  focus,
+  metadata as metaText,
+  sectionTitle,
+  tertiary,
+} from "../ui";
 import { AddPlayer } from "./add-player";
 import { ArchivePlayer } from "./archive-player";
 import { BulkPaste } from "./bulk-paste";
@@ -19,6 +26,8 @@ import { RetentionSetup } from "./retention-setup";
 import { RosterSearch } from "./search";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Players — Shoulder" };
 
 const cell = "px-3 py-2.5 align-top";
 const head = "px-3 py-2 text-[12px] font-medium text-muted";
@@ -48,7 +57,7 @@ function Row({ player }: { player: RosterPlayer }) {
           {player.display_name}
         </Link>
         {/* Low-priority columns become secondary row text before scrolling. */}
-        <span className={`${metadata} mt-1 block md:hidden`}>
+        <span className={`${metaText} mt-1 block md:hidden`}>
           {player.position ?? "No position"} · {accountState(player)}
         </span>
       </td>
@@ -62,7 +71,7 @@ function Row({ player }: { player: RosterPlayer }) {
         {player.active_goal ? (
           player.active_goal.title
         ) : (
-          <span className={metadata}>Not set</span>
+          <span className={metaText}>Not set</span>
         )}
       </td>
       <td className={`${cell} hidden md:table-cell`}>
@@ -241,7 +250,7 @@ export default async function Roster() {
                 </li>
               ))}
             </ul>
-            <p className={`${metadata} mt-2`}>
+            <p className={`${metaText} mt-2`}>
               Archived players stay off the roster. Nothing about them is
               deleted.
             </p>

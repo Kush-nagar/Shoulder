@@ -797,12 +797,22 @@ def review_prompt(root: Path, task_id: int, diff: str, changed: list[str]) -> st
         "commands. You may not edit anything: report findings instead.\n\n"
         f"### Files changed\n\n{files}\n\n"
         f"### Diff\n\n```diff\n{diff[:60000]}\n```\n\n"
-        f"### The canonical requirements\n\n{packet}\n\n"
+        "### The brief the writer was given\n\n"
+        "This brief was addressed to the writer. Judge the diff against its task,\n"
+        "rules and scope limits. Do not carry out its instructions to implement,\n"
+        "edit, commit or run the checks.\n\n"
+        f"{packet}\n\n"
         f"### How to answer\n\n{REVIEW_SCHEMA}\n"
     )
 
 
-def repair_prompt(root: Path, task_id: int, findings: list[dict[str, Any]]) -> str:
+def repair_prompt(
+    root: Path,
+    task_id: int,
+    findings: list[dict[str, Any]],
+    *,
+    before_pull_request: bool = False,
+) -> str:
     """The repair worker gets the exact findings, and only those."""
     lines = []
     for index, finding in enumerate(findings, start=1):
@@ -815,7 +825,19 @@ def repair_prompt(root: Path, task_id: int, findings: list[dict[str, Any]]) -> s
             f"   repair: {finding.get('repair')}"
         )
     findings_text = "\n".join(lines) or "(none recorded)"
-    packet = brief_mod.render(root, task_id, repair="review findings")
+    if before_pull_request:
+        # The repair header would describe a pull request that is not there,
+        # so its restrictions are restated here.
+        packet = (
+            "The work is in this worktree and there is no pull request yet. The\n"
+            "brief below gives the task's rules and scope. Do not restart the task\n"
+            "or rewrite working code. A finding that is wrong, or that asks for\n"
+            "something the task excludes, should be declined with the reason in\n"
+            "your final message. Add regression coverage for anything that was\n"
+            "genuinely broken.\n\n" + brief_mod.render(root, task_id)
+        )
+    else:
+        packet = brief_mod.render(root, task_id, repair="review findings")
     return (
         "A reviewer found the problems below in your branch. Fix exactly these,\n"
         "in the smallest way that is correct, and change nothing else.\n\n"
@@ -1687,7 +1709,10 @@ def run_once(
             prompt = build_prompt(root, task_id, "implement")
         elif verdict.get("findings"):
             prompt = repair_prompt(
-                root, task_id, blocking_findings(verdict["findings"])
+                root,
+                task_id,
+                blocking_findings(verdict["findings"]),
+                before_pull_request=True,
             )
         else:
             # Not "a failing check": this loop runs before a pull request
@@ -1847,7 +1872,9 @@ def run_once(
                 return finish("blocked", str(exhausted))
 
             _record(paths, task_id, phase="repairing")
-            repaired = implement(repair_prompt(root, task_id, must_fix))
+            repaired = implement(
+                repair_prompt(root, task_id, must_fix, before_pull_request=True)
+            )
             run = repaired["run"]
             writer = repaired["assignment"]
             failovers.extend(repaired["failovers"])
