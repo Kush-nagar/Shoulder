@@ -1227,6 +1227,17 @@
 .mk-final h2 {
   font-size: clamp(2.8rem, 6.6vw, 6rem);
 }
+.mk-final-inner p {
+  max-width: 48ch;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+.mk-final-inner .mk-contact-email {
+  max-width: 100%;
+  color: var(--mk-chalk-2);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
 .mk-final-time {
   position: absolute;
   right: var(--mk-gutter);

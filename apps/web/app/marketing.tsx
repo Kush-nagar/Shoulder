@@ -200,20 +200,22 @@ function PracticeFilm() {
 
 function CtaLink({
   className = "",
+  href = "/auth/sign-in",
   children,
 }: {
   className?: string;
+  href?: string;
   children: ReactNode;
 }) {
   return (
-    <Link className={`mk-button ${className}`} href="/auth/sign-in">
+    <Link className={`mk-button ${className}`} href={href}>
       <span>{children}</span>
       <ArrowUpRight aria-hidden="true" size={18} strokeWidth={2} />
     </Link>
   );
 }
 
-export function MarketingPage() {
+export function MarketingPage({ contactHref }: { contactHref?: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -363,6 +365,7 @@ export function MarketingPage() {
           <a href="#approach">How it works</a>
           <a href="#product">Product</a>
           <a href="#about">Privacy</a>
+          <a href="#contact">Contact</a>
         </nav>
         <div className="mk-nav-actions">
           <Link href="/auth/sign-in" className="mk-sign-in">
@@ -385,6 +388,7 @@ export function MarketingPage() {
                 ["#approach", "How it works"],
                 ["#product", "Product"],
                 ["#about", "Privacy"],
+                ["#contact", "Contact"],
                 ["/auth/sign-in", "Sign in"],
               ].map(([href, label], i) => (
                 <Link
@@ -937,19 +941,36 @@ export function MarketingPage() {
           </ul>
         </section>
 
-        {/* ------------------------------------------------ Close */}
+        {/* ------------------------------------------------ Contact */}
         <section
           className="mk-final"
+          id="contact"
           aria-labelledby="mk-final-title"
           data-reveal
         >
           <PitchLines className="mk-final-pitch" />
           <div className="mk-final-inner">
             <h2 id="mk-final-title">
-              The next play starts <br />
-              with a closer look.
+              Coach a team? <br />
+              Ask for access.
             </h2>
-            <CtaLink className="mk-button-signal">Open Shoulder</CtaLink>
+            <p>
+              Shoulder is opening to about 100 people, mostly coaches. We
+              approve each one ourselves.
+              {contactHref
+                ? " Email us your name, your club and the age group you coach."
+                : " Requests open soon."}
+            </p>
+            {contactHref ? (
+              <CtaLink className="mk-button-signal" href={contactHref}>
+                Request access
+              </CtaLink>
+            ) : null}
+            {contactHref ? (
+              <p className="mk-contact-email">
+                {contactHref.slice("mailto:".length).split("?")[0]}
+              </p>
+            ) : null}
           </div>
           <span className="mk-final-time" aria-hidden="true">
             90+4

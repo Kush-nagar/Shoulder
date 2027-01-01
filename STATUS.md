@@ -29,6 +29,7 @@ against Git and GitHub before editing anything.
 | Movement illustration polish | 2026-09-26: redrew the marketing movement card with a larger, jointed pose diagram, quiet grid and framing marks; checked desktop and 390px layouts in the live preview. Repository-wide format, lint, typecheck, 79 Node tests, build, and `git diff --check` passed. |
 | Homepage scan and app motion | 2026-10-03: homepage rebuilt inside the existing brand (pinned Watch/Mark/Say why/Share scan, live hero formation, mask-wipe reveals), pilot section gated by the marketplace flag, sign-in polish with pending states, app route-progress line and scroll-driven reveals. [ADR 0027](docs/decisions/0027-homepage-scan-and-app-motion.md). Format, lint, typecheck, 79 Node tests, build, and smoke 6/6 (Chromium/Firefox/WebKit) passed. |
 | Free hosting | 2026-10-03: Fly.io trial ended; API moved to Vercel (`shoulder-api`, https://shoulderapp-api.vercel.app), worker to GitHub Actions (`worker.yml`, `--drain`), woken by a `pg_net` trigger (migration 0021) once the owner stores `worker_dispatch_token` in Supabase Vault. Fly configs removed. [ADR 0028](docs/decisions/0028-free-hosting-vercel-api-actions-worker.md). |
+| Access by request | 2026-12-31, branch `request-access`: root README removed (replaces #88), homepage contact section, and demo self-join off by default in the deploy script. Deploying web now needs `-ContactEmail`. [ADR 0029](docs/decisions/0029-access-by-request.md). |
 
 ### Concurrency and routing, as of 2026-09-19
 

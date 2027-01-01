@@ -4,6 +4,7 @@ import { ShoulderWordmark } from "../../../components/brand";
 import { fetchMe, joinDemo } from "../../../lib/api";
 import { verifiedRedirectPath } from "../../../lib/auth/policy";
 import { createAuthClient, verifiedToken } from "../../../lib/auth/server";
+import { contactHref } from "../../../lib/contact";
 import { savedTheme, themeAttribute } from "../../../lib/theme";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function Session({
   if (me && !me.roles.length && !me.player && (await joinDemo(token))) {
     redirect(next?.startsWith("/player/") ? next : "/player");
   }
+  const contact = contactHref();
   const button =
     "inline-flex min-h-12 items-center justify-center rounded-lg px-5 text-[16px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
   return (
@@ -57,7 +59,20 @@ export default async function Session({
             ? "Your identity is verified. Team access is not available yet."
             : "Shoulder is taking longer than usual to load your space. Try again in a moment."}
         </p>
+        {me ? (
+          <p className="mt-3 text-[16px] leading-6 text-ink-2">
+            Shoulder is open by approval only. Players join through their coach.
+          </p>
+        ) : null}
         <div className="mt-8 flex flex-wrap gap-3">
+          {me && contact ? (
+            <a
+              href={contact}
+              className={`${button} bg-action text-on-action hover:bg-action-hover`}
+            >
+              Request access
+            </a>
+          ) : null}
           {me ? null : (
             <a
               href="/auth/session"

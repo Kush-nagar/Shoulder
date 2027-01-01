@@ -2,8 +2,9 @@ packages:
   - apps/*
   - packages/*
 overrides:
-  # The parent pins vulnerable 4.3.1; use the GHSA-2883-xcg3-v3hh patch.
-  '@redocly/openapi-core>js-yaml': 4.3.2
+  # The parent pins vulnerable 4.3.1; use the patch for GHSA-2883-xcg3-v3hh and
+  # GHSA-2xrw-5p2q-h55j.
+  '@redocly/openapi-core>js-yaml': 4.3.3
   # GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p, GHSA-q2hr-2g5m-vwhr.
   # Only minimatch 5: minimatch 11 needs the named export of brace-expansion 5.
   'minimatch@5>brace-expansion': 2.1.7
@@ -17,7 +18,8 @@ overrides:
   '@ionic/utils-subprocess>cross-spawn': ^7.1.1
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c. glob 14 also brings the patched
   # minimatch 11 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4).
-  'rimraf>glob': ^14.0.6
+  # glob 15.0.14 fixes GHSA-ph72-6qx5-m2gq and GHSA-w4g8-mp59-hhc3.
+  'rimraf>glob': ^15.0.14
   # Build tooling under next and @tailwindcss/postcss: GHSA-68fv-2mgg-jv7q.
   source-map-js: ^1.2.2
 minimumReleaseAgeStrict: true
