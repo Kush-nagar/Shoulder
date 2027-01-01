@@ -27,7 +27,10 @@ export default defineConfig({
         "node apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1",
       url: "http://127.0.0.1:3000/health",
       reuseExistingServer: false,
-      env: { NEXT_TELEMETRY_DISABLED: "1" },
+      env: {
+        NEXT_TELEMETRY_DISABLED: "1",
+        CONTACT_EMAIL: "access@example.test",
+      },
     },
     {
       command: `"${resolve(python)}" -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000`,

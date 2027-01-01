@@ -119,6 +119,9 @@ test("public soccer homepage works across widths and reduced motion", async ({
     await expect(
       page.getByRole("link", { name: /Open Shoulder/ }).first(),
     ).toHaveAttribute("href", "/auth/sign-in");
+    await expect(
+      page.getByRole("link", { name: "Request access" }),
+    ).toHaveAttribute("href", /^mailto:access@example\.test\?subject=/);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -3,15 +3,20 @@
 # Run by the owner. Every secret is read from ignored env files and piped on
 # stdin, so none reaches argv, logs, or Git.
 #   .\scripts\deploy-demo.ps1 -Step migrate   # alembic upgrade + seed demo team
-#   .\scripts\deploy-demo.ps1 -Step api -DemoTeamId <id>  # Vercel `shoulder-api`
+#   .\scripts\deploy-demo.ps1 -Step api       # Vercel `shoulder-api`, no demo self-join
+#   .\scripts\deploy-demo.ps1 -Step api -Demo on -DemoTeamId <id>  # open public demo
 #   .\scripts\deploy-demo.ps1 -Step worker    # GitHub Actions secrets
-#   .\scripts\deploy-demo.ps1 -Step web       # Vercel env + production deploy
+#   .\scripts\deploy-demo.ps1 -Step web -ContactEmail <address>  # Vercel env + production deploy
 param(
     [Parameter(Mandatory)][ValidateSet('migrate', 'api', 'worker', 'web')][string]$Step,
     [string]$ApiProject = 'shoulder-api',
     [string]$ApiOrigin = 'https://shoulderapp-api.vercel.app',
     [string]$WebOrigin = 'https://shoulderapp.vercel.app',
+    # On: anyone who signs in joins the demo team. Off: signing in grants no team.
+    [ValidateSet('on', 'off')][string]$Demo = 'off',
     [string]$DemoTeamId,
+    # Shown publicly on the homepage for access requests.
+    [string]$ContactEmail,
     # Mirrors the web's NEXT_PUBLIC_MARKETPLACE_ENABLED; the API 404s the pilot otherwise.
     [ValidateSet('on', 'off')][string]$Marketplace = 'on'
 )
@@ -52,13 +57,13 @@ switch ($Step) {
             & ./.tools/uv.exe run --locked python -m scripts.seed_demo
             if ($LASTEXITCODE) { throw 'Demo seed failed' }
         } finally { $env:MIGRATION_DATABASE_URL = $null }
-        Write-Host 'Next: .\scripts\deploy-demo.ps1 -Step api -DemoTeamId <printed id>'
+        Write-Host 'Next: .\scripts\deploy-demo.ps1 -Step api (add -Demo on -DemoTeamId <printed id> for the open demo)'
     }
     'api' {
         # Windows PowerShell 5.1 turns native stderr chatter into terminating
         # errors under 'Stop'; every native call below checks $LASTEXITCODE.
         $ErrorActionPreference = 'Continue'
-        if (!$DemoTeamId) { throw 'Pass -DemoTeamId from the migrate step.' }
+        if ($Demo -eq 'on' -and !$DemoTeamId) { throw 'Pass -DemoTeamId from the migrate step.' }
         $api = Read-EnvFile 'services/api/.env'
         $local = Read-EnvFile '.env.local'
         $secrets = [ordered]@{}
@@ -68,8 +73,8 @@ switch ($Step) {
         }
         $secrets['OPENROUTER_API_KEY'] = $local['OPENROUTER_API_KEY']
         if ($local['AI_COACH_MODEL']) { $secrets['AI_COACH_MODEL'] = $local['AI_COACH_MODEL'] }
-        $secrets['DEMO_MODE'] = 'on'
-        $secrets['DEMO_TEAM_ID'] = $DemoTeamId
+        $secrets['DEMO_MODE'] = $Demo
+        if ($Demo -eq 'on') { $secrets['DEMO_TEAM_ID'] = $DemoTeamId }
         $secrets['APP_ORIGIN'] = $WebOrigin
         $secrets['MARKETPLACE_ENABLED'] = $Marketplace
         # Vercel builds Python 3.12 from requirements.txt (ADR 0028), so the
@@ -122,6 +127,7 @@ switch ($Step) {
     }
     'web' {
         $ErrorActionPreference = 'Continue'
+        if ($ContactEmail -notmatch '^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$') { throw 'Pass -ContactEmail, the public address for access requests.' }
         # The remote project, never the local stack in apps/web/.env.local.
         $api = Read-EnvFile 'services/api/.env'
         $values = [ordered]@{
@@ -129,6 +135,7 @@ switch ($Step) {
             SUPABASE_URL = $api['SUPABASE_AUTH_ISSUER'] -replace '/auth/v1/?$', ''
             SUPABASE_PUBLISHABLE_KEY = $api['SUPABASE_PUBLISHABLE_KEY']
             API_BASE_URL = $ApiOrigin
+            CONTACT_EMAIL = $ContactEmail
         }
         # Same BOM hazard as the Fly step: redirect a BOM-free file via cmd.
         $file = [System.IO.Path]::GetTempFileName()
