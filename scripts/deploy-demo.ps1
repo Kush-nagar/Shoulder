@@ -127,7 +127,7 @@ switch ($Step) {
     }
     'web' {
         $ErrorActionPreference = 'Continue'
-        if ($ContactEmail -notmatch '^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$') { throw 'Pass -ContactEmail, the public address for access requests.' }
+        if ($ContactEmail -notmatch '^[\w.+-]+@[\w-]+(\.[\w-]+)+$') { throw 'Pass -ContactEmail, the public address for access requests.' }
         # The remote project, never the local stack in apps/web/.env.local.
         $api = Read-EnvFile 'services/api/.env'
         $values = [ordered]@{

@@ -955,9 +955,11 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
               Ask for access.
             </h2>
             <p>
-              Shoulder is opening to about 100 people, mostly coaches. Email us
-              your name, your club and the age group you coach. We read every
-              request and approve each one ourselves.
+              Shoulder is opening to about 100 people, mostly coaches. We
+              approve each one ourselves.
+              {contactHref
+                ? " Email us your name, your club and the age group you coach."
+                : " Requests open soon."}
             </p>
             {contactHref ? (
               <CtaLink className="mk-button-signal" href={contactHref}>
