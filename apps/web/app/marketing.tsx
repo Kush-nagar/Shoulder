@@ -11,7 +11,7 @@
  * STORY: a coach turns film into a few moments; the player receives only their
  * clip in the coach's words; both sides then work through the week.
  * FIRST VIEWPORT: headline left at display scale, a live formation and photo
- * iris right, "Open Shoulder" under the headline.
+ * iris right, "Open Shoulder" (public: "Request access") under the headline.
  * FORM: horizontal scan (own structural list, position 5; seed 27bce56a).
  */
 
@@ -215,7 +215,16 @@ function CtaLink({
   );
 }
 
-export function MarketingPage({ contactHref }: { contactHref?: string }) {
+export function MarketingPage({
+  contactHref,
+  showSignIn,
+}: {
+  contactHref?: string;
+  showSignIn: boolean;
+}) {
+  const [entryHref, entryLabel] = showSignIn
+    ? ["/auth/sign-in", "Sign in"]
+    : ["#contact", "Request access"];
   const rootRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -368,8 +377,8 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
           <a href="#contact">Contact</a>
         </nav>
         <div className="mk-nav-actions">
-          <Link href="/auth/sign-in" className="mk-sign-in">
-            Sign in
+          <Link href={entryHref} className="mk-sign-in">
+            {entryLabel}
           </Link>
           <details
             className="mk-mobile-menu"
@@ -389,10 +398,10 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
                 ["#product", "Product"],
                 ["#about", "Privacy"],
                 ["#contact", "Contact"],
-                ["/auth/sign-in", "Sign in"],
+                [entryHref, entryLabel],
               ].map(([href, label], i) => (
                 <Link
-                  key={href}
+                  key={label}
                   href={href}
                   onClick={() => setMenuOpen(false)}
                   style={{ "--i": i } as CSSProperties}
@@ -428,7 +437,9 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
                 Turn match film into a few moments worth another look. Chosen by
                 a coach. Made for the player.
               </p>
-              <CtaLink>Open Shoulder</CtaLink>
+              <CtaLink href={entryHref}>
+                {showSignIn ? "Open Shoulder" : entryLabel}
+              </CtaLink>
             </div>
           </div>
 
