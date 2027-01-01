@@ -180,7 +180,6 @@ test("public soccer homepage works across widths and reduced motion", async ({
 test("each Request access link works again after returning to the top", async ({
   page,
 }) => {
-  test.slow(); // nine smooth scrolls across the whole page
   const contact = page.locator("#contact");
   const atTop = () => expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   for (const [width, selector] of [
@@ -190,6 +189,10 @@ test("each Request access link works again after returning to the top", async ({
   ]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
+    // A smooth scroll still running would undo the jump to the top below.
+    await page.addStyleTag({
+      content: ":root { scroll-behavior: auto !important; }",
+    });
     const follow = async () => {
       if (width === 390) await page.locator(".mk-mobile-menu summary").click();
       await page.locator(selector).click();
