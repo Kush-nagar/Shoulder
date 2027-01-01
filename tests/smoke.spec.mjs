@@ -116,11 +116,23 @@ test("public soccer homepage works across widths and reduced motion", async ({
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "SEE THE GAME TAKE SHAPE.",
     );
+    // This is a production build, so the public version: no way to sign in.
+    await expect(page.locator('a[href^="/auth/sign-in"]')).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: /Open Shoulder/ }).first(),
-    ).toHaveAttribute("href", "/auth/sign-in");
+      page.getByRole("link", { name: /Sign in|Open Shoulder/ }),
+    ).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "Request access" }),
+      page.locator("#mk-hero-title + div").getByRole("link", {
+        name: "Request access",
+      }),
+    ).toHaveAttribute("href", "#contact");
+    // The header link gives way to the phone menu at 760px and below.
+    const headerLink = page.locator("header .mk-sign-in");
+    await expect(headerLink).toHaveText("Request access");
+    await expect(headerLink).toHaveAttribute("href", "#contact");
+    await expect(headerLink).toBeVisible({ visible: width > 760 });
+    await expect(
+      page.locator("#contact").getByRole("link", { name: "Request access" }),
     ).toHaveAttribute("href", /^mailto:access@example\.test\?subject=/);
     expect(
       await page.evaluate(
@@ -143,6 +155,18 @@ test("public soccer homepage works across widths and reduced motion", async ({
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toBeHidden();
 
+  await page.locator(".mk-mobile-menu summary").click();
+  const menu = page.getByRole("navigation", { name: "Mobile navigation" });
+  for (const name of ["Contact", "Request access"]) {
+    await expect(menu.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      "#contact",
+    );
+  }
+  await menu.getByRole("link", { name: "Request access" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/#contact$/);
+
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   expect(
@@ -151,4 +175,55 @@ test("public soccer homepage works across widths and reduced motion", async ({
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toBe("none");
   expect(errors).toEqual([]);
+});
+
+test("each Request access link works again after returning to the top", async ({
+  page,
+}) => {
+  const contact = page.locator("#contact");
+  const atTop = () => expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  for (const [width, selector] of [
+    [1440, "#mk-hero-title + div a"],
+    [1440, "header .mk-sign-in"],
+    [390, ".mk-mobile-menu nav a:last-child"],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    // A smooth scroll still running would undo the jump to the top below.
+    await page.addStyleTag({
+      content: ":root { scroll-behavior: auto !important; }",
+    });
+    const follow = async () => {
+      if (width === 390) await page.locator(".mk-mobile-menu summary").click();
+      await page.locator(selector).click();
+      await expect(contact, selector).toBeInViewport();
+      await expect(page.locator(".mk-mobile-menu nav")).toBeHidden();
+    };
+    await follow();
+    await page.locator('footer a[href="#top"]').click();
+    await atTop();
+    await follow();
+    // And after scrolling up by hand, with #contact still in the address.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await atTop();
+    await follow();
+  }
+});
+
+test("the phone app goes from the homepage to sign-in", async ({ page }) => {
+  // Stands in for the bridge Capacitor injects inside apps/mobile.
+  await page.addInitScript(() => {
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        App: { addListener: async () => ({ remove() {} }) },
+      },
+    };
+  });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/auth\/sign-in$/);
+  // Also when it arrives by in-app navigation, here from the 404 page.
+  await page.goto("/no-such-page");
+  await page.locator('a[href="/"]').click();
+  await expect(page).toHaveURL(/\/auth\/sign-in$/);
 });

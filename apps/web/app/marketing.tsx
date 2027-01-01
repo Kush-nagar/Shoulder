@@ -11,7 +11,7 @@
  * STORY: a coach turns film into a few moments; the player receives only their
  * clip in the coach's words; both sides then work through the week.
  * FIRST VIEWPORT: headline left at display scale, a live formation and photo
- * iris right, "Open Shoulder" under the headline.
+ * iris right, "Open Shoulder" (public: "Request access") under the headline.
  * FORM: horizontal scan (own structural list, position 5; seed 27bce56a).
  */
 
@@ -28,6 +28,7 @@ import {
 import { ShoulderMark, ShoulderWordmark } from "../components/brand";
 import pitch from "../public/marketing-pitch.jpg";
 import "./marketing.css";
+import { nativeBridge } from "./native-bridge";
 
 const STEPS = ["Watch", "Mark", "Say why", "Share"] as const;
 
@@ -207,15 +208,33 @@ function CtaLink({
   href?: string;
   children: ReactNode;
 }) {
+  // A plain <a> for "#" targets: Link ignores a hash already in the address.
+  const Tag = href.startsWith("#") ? "a" : Link;
   return (
-    <Link className={`mk-button ${className}`} href={href}>
+    <Tag className={`mk-button ${className}`} href={href}>
       <span>{children}</span>
       <ArrowUpRight aria-hidden="true" size={18} strokeWidth={2} />
-    </Link>
+    </Tag>
   );
 }
 
-export function MarketingPage({ contactHref }: { contactHref?: string }) {
+export function MarketingPage({
+  contactHref,
+  showSignIn,
+}: {
+  contactHref?: string;
+  showSignIn: boolean;
+}) {
+  const [entryHref, entryLabel] = showSignIn
+    ? ["/auth/sign-in", "Sign in"]
+    : ["#contact", "Request access"];
+  const EntryTag = showSignIn ? Link : "a";
+
+  // The phone app opens "/", which has no sign-in link on the live site (ADR
+  // 0029). Only signed-out visitors are ever sent this page.
+  useEffect(() => {
+    if (nativeBridge()) window.location.replace("/auth/sign-in");
+  }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -368,9 +387,9 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
           <a href="#contact">Contact</a>
         </nav>
         <div className="mk-nav-actions">
-          <Link href="/auth/sign-in" className="mk-sign-in">
-            Sign in
-          </Link>
+          <EntryTag href={entryHref} className="mk-sign-in">
+            {entryLabel}
+          </EntryTag>
           <details
             className="mk-mobile-menu"
             open={menuOpen}
@@ -389,18 +408,21 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
                 ["#product", "Product"],
                 ["#about", "Privacy"],
                 ["#contact", "Contact"],
-                ["/auth/sign-in", "Sign in"],
-              ].map(([href, label], i) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  style={{ "--i": i } as CSSProperties}
-                >
-                  {label}
-                  <ArrowRight aria-hidden="true" size={18} />
-                </Link>
-              ))}
+                [entryHref, entryLabel],
+              ].map(([href, label], i) => {
+                const Tag = href.startsWith("#") ? "a" : Link;
+                return (
+                  <Tag
+                    key={label}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    style={{ "--i": i } as CSSProperties}
+                  >
+                    {label}
+                    <ArrowRight aria-hidden="true" size={18} />
+                  </Tag>
+                );
+              })}
             </nav>
           </details>
         </div>
@@ -428,7 +450,9 @@ export function MarketingPage({ contactHref }: { contactHref?: string }) {
                 Turn match film into a few moments worth another look. Chosen by
                 a coach. Made for the player.
               </p>
-              <CtaLink>Open Shoulder</CtaLink>
+              <CtaLink href={entryHref}>
+                {showSignIn ? "Open Shoulder" : entryLabel}
+              </CtaLink>
             </div>
           </div>
 

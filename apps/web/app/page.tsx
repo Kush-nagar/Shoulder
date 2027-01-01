@@ -26,7 +26,16 @@ export default async function Home() {
   } catch {
     token = null;
   }
-  if (!token) return <MarketingPage contactHref={contactHref()} />;
+  if (!token) {
+    // Access is by request (ADR 0029): only local dev and Vercel previews show
+    // the sign-in links, so any other production build hides them.
+    const showSignIn =
+      process.env.NODE_ENV !== "production" ||
+      process.env.VERCEL_ENV === "preview";
+    return (
+      <MarketingPage contactHref={contactHref()} showSignIn={showSignIn} />
+    );
+  }
   // Roles come from team membership in the database, never from the route,
   // a cookie, a query parameter, or client state. No role and an unavailable
   // API both land on the neutral signed-in page, which grants nothing.
