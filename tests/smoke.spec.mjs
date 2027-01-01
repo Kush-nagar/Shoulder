@@ -177,6 +177,36 @@ test("public soccer homepage works across widths and reduced motion", async ({
   expect(errors).toEqual([]);
 });
 
+test("each Request access link works again after returning to the top", async ({
+  page,
+}) => {
+  test.slow(); // nine smooth scrolls across the whole page
+  const contact = page.locator("#contact");
+  const atTop = () => expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  for (const [width, selector] of [
+    [1440, "#mk-hero-title + div a"],
+    [1440, "header .mk-sign-in"],
+    [390, ".mk-mobile-menu nav a:last-child"],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const follow = async () => {
+      if (width === 390) await page.locator(".mk-mobile-menu summary").click();
+      await page.locator(selector).click();
+      await expect(contact, selector).toBeInViewport();
+      await expect(page.locator(".mk-mobile-menu nav")).toBeHidden();
+    };
+    await follow();
+    await page.locator('footer a[href="#top"]').click();
+    await atTop();
+    await follow();
+    // And after scrolling up by hand, with #contact still in the address.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await atTop();
+    await follow();
+  }
+});
+
 test("the phone app goes from the homepage to sign-in", async ({ page }) => {
   // Stands in for the bridge Capacitor injects inside apps/mobile.
   await page.addInitScript(() => {
@@ -188,5 +218,9 @@ test("the phone app goes from the homepage to sign-in", async ({ page }) => {
     };
   });
   await page.goto("/");
+  await expect(page).toHaveURL(/\/auth\/sign-in$/);
+  // Also when it arrives by in-app navigation, here from the 404 page.
+  await page.goto("/no-such-page");
+  await page.locator('a[href="/"]').click();
   await expect(page).toHaveURL(/\/auth\/sign-in$/);
 });

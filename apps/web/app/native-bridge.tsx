@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 // Capacitor injects this bridge into the page when the site runs inside the
@@ -25,20 +24,16 @@ type Bridge = {
 
 const CALLBACK = "app.shoulder.player://auth/callback";
 
+/** The bridge, only inside the native app. */
+export function nativeBridge() {
+  const cap = (window as { Capacitor?: Bridge }).Capacitor;
+  return cap?.isNativePlatform() ? cap : undefined;
+}
+
 export function NativeBridge() {
-  const pathname = usePathname();
-
-  // The app opens "/", which has no sign-in link on the live site (ADR 0029).
-  // Signed-in users never see it: the server redirects them.
   useEffect(() => {
-    const cap = (window as { Capacitor?: Bridge }).Capacitor;
-    if (cap?.isNativePlatform() && pathname === "/")
-      window.location.replace("/auth/sign-in");
-  }, [pathname]);
-
-  useEffect(() => {
-    const cap = (window as { Capacitor?: Bridge }).Capacitor;
-    if (!cap?.isNativePlatform()) return;
+    const cap = nativeBridge();
+    if (!cap) return;
     // Hides web-only controls such as the Google birthday option (globals.css).
     document.documentElement.dataset.native = "";
 
